@@ -1,4 +1,6 @@
 package org.example.scoreboard.dto;
 
-public record MatchScoreResponse(String firstPlayerName, String secondPlayerName, String winnerName) {
+import org.example.scoreboard.domain.OngoingMatch;
+
+public record MatchScoreResponse(OngoingMatch match) {
 }
