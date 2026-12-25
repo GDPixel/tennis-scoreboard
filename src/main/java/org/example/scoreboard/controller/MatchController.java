@@ -30,8 +30,8 @@ public class MatchController {
         return ongoingMatchService.scorePoint(uuid, playerName);
     }
 
-    @PostMapping("/{uuid}")
+    @GetMapping("/{uuid}")
     public MatchScoreResponse getInProgressMatch(@PathVariable UUID uuid) {
-        return ongoingMatchService.getInProgressMatch(uuid);
+        return ongoingMatchService.getOngoingMatch(uuid);
     }
 }
