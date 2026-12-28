@@ -18,24 +18,24 @@ class GameTest {
 
     @Test
     void shouldStartWithZeroPointsAndNoWinner() {
-        assertEquals(Point.ZERO, game.getFirstPlayerPoints());
-        assertEquals(Point.ZERO, game.getSecondPlayerPoints());
+        assertEquals(Point.ZERO, game.getPoints(PlayerSide.FIRST));
+        assertEquals(Point.ZERO, game.getPoints(PlayerSide.SECOND));
         assertEquals(Optional.empty(), game.getWinner());
     }
 
     @Test
     void shouldProgressPointsInRegularGame() {
         game.score(PlayerSide.FIRST);
-        assertEquals(Point.FIFTEEN, game.getFirstPlayerPoints());
-        assertEquals(Point.ZERO, game.getSecondPlayerPoints());
+        assertEquals(Point.FIFTEEN, game.getPoints(PlayerSide.FIRST));
+        assertEquals(Point.ZERO, game.getPoints(PlayerSide.SECOND));
 
         game.score(PlayerSide.FIRST);
-        assertEquals(Point.THIRTY, game.getFirstPlayerPoints());
-        assertEquals(Point.ZERO, game.getSecondPlayerPoints());
+        assertEquals(Point.THIRTY, game.getPoints(PlayerSide.FIRST));
+        assertEquals(Point.ZERO, game.getPoints(PlayerSide.SECOND));
 
         game.score(PlayerSide.FIRST);
-        assertEquals(Point.FORTY, game.getFirstPlayerPoints());
-        assertEquals(Point.ZERO, game.getSecondPlayerPoints());
+        assertEquals(Point.FORTY, game.getPoints(PlayerSide.FIRST));
+        assertEquals(Point.ZERO, game.getPoints(PlayerSide.SECOND));
     }
 
     @Test
@@ -43,7 +43,7 @@ class GameTest {
         reachDeuce();
 
         game.score(PlayerSide.FIRST);
-        assertEquals(Point.ADVANTAGE, game.getFirstPlayerPoints());
+        assertEquals(Point.ADVANTAGE, game.getPoints(PlayerSide.FIRST));
         assertEquals(Optional.empty(), game.getWinner());
 
         game.score(PlayerSide.FIRST);
@@ -57,8 +57,8 @@ class GameTest {
         game.score(PlayerSide.FIRST);
         game.score(PlayerSide.SECOND);
 
-        assertEquals(Point.FORTY, game.getFirstPlayerPoints());
-        assertEquals(Point.FORTY, game.getSecondPlayerPoints());
+        assertEquals(Point.FORTY, game.getPoints(PlayerSide.FIRST));
+        assertEquals(Point.FORTY, game.getPoints(PlayerSide.SECOND));
         assertEquals(Optional.empty(), game.getWinner());
     }
 
