@@ -33,9 +33,9 @@ public class TieBreak implements GameStage {
     }
 
     @Override
-    public Integer getTieBreakPoints(PlayerSide side) {
-        Objects.requireNonNull(side, "Side must not be null");
-        return side == PlayerSide.FIRST ? firstPlayerPoints : secondPlayerPoints;
+    public Integer getTieBreakPoints(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return player == PlayerSide.FIRST ? firstPlayerPoints : secondPlayerPoints;
     }
 
     private void incrementPoints(PlayerSide player) {

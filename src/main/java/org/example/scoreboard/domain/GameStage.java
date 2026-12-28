@@ -3,14 +3,14 @@ package org.example.scoreboard.domain;
 import java.util.Optional;
 
 public interface GameStage {
-    void score(PlayerSide playerSide);
+    void score(PlayerSide player);
     Optional<PlayerSide> getWinner();
 
-    default Point getPoints(PlayerSide side) {
+    default Point getPoints(PlayerSide player) {
         return null;
     }
 
-    default Integer getTieBreakPoints(PlayerSide side) {
+    default Integer getTieBreakPoints(PlayerSide player) {
         return null;
     }
 }

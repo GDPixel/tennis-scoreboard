@@ -33,13 +33,13 @@ public class Game implements GameStage {
     }
 
     @Override
-    public Point getPoints(PlayerSide side) {
-        Objects.requireNonNull(side, "Side must not be null");
-        return side == PlayerSide.FIRST ? firstPlayerPoints : secondPlayerPoints;
+    public Point getPoints(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return player == PlayerSide.FIRST ? firstPlayerPoints : secondPlayerPoints;
     }
 
-    private void setPoints(PlayerSide side, Point points) {
-        if (side == PlayerSide.FIRST) {
+    private void setPoints(PlayerSide player, Point points) {
+        if (player == PlayerSide.FIRST) {
             firstPlayerPoints = points;
         } else {
             secondPlayerPoints = points;
