@@ -9,7 +9,8 @@ import org.springframework.context.annotation.PropertySource;
 @PropertySource("classpath:application.properties")
 @ComponentScan({
         "org.example.scoreboard.repository",
-        "org.example.scoreboard.service"}
+        "org.example.scoreboard.service",
+        "org.example.scoreboard.mapper"}
 )
 
 @Import(HibernateConfig.class)
