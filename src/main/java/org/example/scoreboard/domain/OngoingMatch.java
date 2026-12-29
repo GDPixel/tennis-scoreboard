@@ -2,106 +2,114 @@ package org.example.scoreboard.domain;
 
 import lombok.Getter;
 
+import java.util.Objects;
+
 public class OngoingMatch {
+    private static final int SETS_TO_WIN = 2;
 
     @Getter
-    private final PlayerScore firstPlayerScore;
+    private final String firstPlayerName;
 
     @Getter
-    private final PlayerScore secondPlayerScore;
+    private final String secondPlayerName;
 
-    @Getter
-    private String winnerName;
-
-    private boolean isTieBreak;
+    private PlayerSide winner;
+    private int firstPlayerSets = 0;
+    private int secondPlayerSets = 0;
+    private TennisSet currentSet = new TennisSet();
 
     public OngoingMatch(String firstPlayerName, String secondPlayerName) {
-        this.winnerName = null;
-        this.isTieBreak = false;
-        this.firstPlayerScore = new PlayerScore(firstPlayerName);
-        this.secondPlayerScore = new PlayerScore(secondPlayerName);
-    }
+        String normalizedFirstName = validateName(firstPlayerName, "firstPlayerName");
+        String normalizedSecondName = validateName(secondPlayerName, "secondPlayerName");
 
-    public void scorePoint(String playerName) {
-        if (winnerName != null) {
-            throw new IllegalStateException("Игра уже окончена");
+        if (normalizedFirstName.equalsIgnoreCase(normalizedSecondName)) {
+            throw new IllegalArgumentException("Player names must not be the same");
         }
 
-        //TODO проверить имя чтобы было одно из двух
+        this.firstPlayerName = normalizedFirstName;
+        this.secondPlayerName = normalizedSecondName;
+    }
 
-        PlayerScore scorer;
-        PlayerScore opponent;
+    public void score(String playerName) {
+        if (winner != null) {
+            throw new IllegalStateException("Match is already finished");
+        }
 
-        if (firstPlayerScore.getPlayerName().equals(playerName)) {
-            scorer = firstPlayerScore;
-            opponent = secondPlayerScore;
+        PlayerSide scorer = resolvePlayerSide(playerName);
+        currentSet.score(scorer);
+
+        if (currentSet.getWinner().isPresent()) {
+            handleSetWin(scorer);
+        }
+    }
+
+    public String getWinnerName() {
+        if (winner == null) {
+            return null;
+        } else if (winner == PlayerSide.FIRST) {
+            return firstPlayerName;
         } else {
-            scorer = secondPlayerScore;
-            opponent = firstPlayerScore;
+            return secondPlayerName;
         }
+    }
 
-        if (isTieBreak) {
-            scorer.setTieBreakPoints(scorer.getTieBreakPoints() + 1);
-            if (scorer.getTieBreakPoints() >= 7 && scorer.getTieBreakPoints() - opponent.getTieBreakPoints() >= 2) {
-                winTieBreak(scorer, opponent);
-            }
+    public int getSets(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return player == PlayerSide.FIRST ? firstPlayerSets : secondPlayerSets;
+    }
+
+    public int getGames(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return currentSet.getGames(player);
+    }
+
+    public Point getPoints(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return currentSet.getPoints(player);
+    }
+
+    public Integer getTieBreakPoints(PlayerSide player) {
+        Objects.requireNonNull(player, "Player must not be null");
+        return currentSet.getTieBreakPoints(player);
+    }
+
+    private PlayerSide resolvePlayerSide(String playerName) {
+        Objects.requireNonNull(playerName, "Player name must not be null");
+        String normalizedName = playerName.strip();
+
+        if (firstPlayerName.equalsIgnoreCase(normalizedName)) {
+            return PlayerSide.FIRST;
+        } else if (secondPlayerName.equalsIgnoreCase(normalizedName)) {
+            return PlayerSide.SECOND;
         } else {
-            scoreRegularPoint(scorer, opponent);
-        }
-
-        if (scorer.getSets() == 2) {
-            winnerName = scorer.getPlayerName();
+            throw new IllegalArgumentException("Player is not participating in this match: " + playerName);
         }
     }
 
-    private void scoreRegularPoint(PlayerScore scorer, PlayerScore opponent) {
-        switch (scorer.getPoints()) {
-            case Point.ZERO -> scorer.setPoints(Point.FIFTEEN);
-            case Point.FIFTEEN -> scorer.setPoints(Point.THIRTY);
-            case Point.THIRTY -> scorer.setPoints(Point.FORTY);
-            case Point.FORTY -> {
-                if (opponent.getPoints() == Point.FORTY) {
-                    scorer.setPoints(Point.ADVANTAGE);
-                } else if (opponent.getPoints() == Point.ADVANTAGE) {
-                    opponent.setPoints(Point.FORTY);
-                } else {
-                    winGame(scorer, opponent);
-                }
-            }
-            case Point.ADVANTAGE -> winGame(scorer, opponent);
-        }
+    private void handleSetWin(PlayerSide player) {
+        incrementSets(player);
 
-        if (scorer.getGames() >= 6 && (scorer.getGames() - opponent.getGames() >= 2)) {
-            winSet(scorer, opponent);
-        } else if (scorer.getGames() == 6 && opponent.getGames() == 6) {
-            isTieBreak = true;
-            scorer.setTieBreakPoints(0);
-            opponent.setTieBreakPoints(0);
-            scorer.setPoints(null);
-            opponent.setPoints(null);
+        if (getSets(player) == SETS_TO_WIN) {
+            winner = player;
+        } else {
+            currentSet = new TennisSet();
         }
     }
 
-    private void winSet(PlayerScore scorer, PlayerScore opponent) {
-        scorer.setSets(scorer.getSets() + 1);
-        scorer.setGames(0);
-        opponent.setGames(0);
+    private void incrementSets(PlayerSide player) {
+        if (player == PlayerSide.FIRST) {
+            firstPlayerSets++;
+        } else {
+            secondPlayerSets++;
+        }
     }
 
-    private void winGame(PlayerScore scorer, PlayerScore opponent) {
-        scorer.setGames(scorer.getGames() + 1);
-        scorer.setPoints(Point.ZERO);
-        opponent.setPoints(Point.ZERO);
-    }
-
-    private void winTieBreak(PlayerScore scorer, PlayerScore opponent) {
-        isTieBreak = false;
-        scorer.setTieBreakPoints(null);
-        opponent.setTieBreakPoints(null);
-
-        scorer.setPoints(Point.ZERO);
-        opponent.setPoints(Point.ZERO);
-
-        winSet(scorer, opponent);
+    private static String validateName(String name, String fieldName) {
+        Objects.requireNonNull(name, fieldName + " must not be null");
+        String normalized = name.strip();
+        if (normalized.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be blank");
+        }
+        return normalized;
     }
 }
