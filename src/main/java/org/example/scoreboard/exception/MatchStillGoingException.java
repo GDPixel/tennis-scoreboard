@@ -1,7 +1,14 @@
 package org.example.scoreboard.exception;
 
+import lombok.Getter;
+
+import java.util.UUID;
+
+@Getter
 public class MatchStillGoingException extends RuntimeException {
-    public MatchStillGoingException(String message) {
-        super(message);
+    private final UUID uuid;
+    public MatchStillGoingException(UUID uuid) {
+        super("Match is still going");
+        this.uuid = uuid;
     }
 }
