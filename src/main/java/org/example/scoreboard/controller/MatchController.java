@@ -1,11 +1,9 @@
 package org.example.scoreboard.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.example.scoreboard.dto.MatchScoreResponse;
-import org.example.scoreboard.dto.MatchCreatedResponse;
+import org.example.scoreboard.dto.*;
 
-import org.example.scoreboard.dto.CreateMatchRequest;
-import org.example.scoreboard.dto.ScorePointRequest;
+import org.example.scoreboard.service.MatchService;
 import org.example.scoreboard.service.OngoingMatchService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +15,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MatchController {
     private final OngoingMatchService ongoingMatchService;
+    private final MatchService matchService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -33,5 +32,12 @@ public class MatchController {
     @GetMapping("/{uuid}")
     public MatchScoreResponse getInProgressMatch(@PathVariable UUID uuid) {
         return ongoingMatchService.getOngoingMatch(uuid);
+    }
+
+    @GetMapping
+    public FinishedMatchesResponse findFinishedMatches(@RequestParam(name = "player_name", required = false) String playerName,
+                                                       @RequestParam(name = "page", defaultValue = "1") int page) {
+        return matchService.findMatchesByPlayerName(playerName, page);
+
     }
 }
