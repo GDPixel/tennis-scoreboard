@@ -20,19 +20,19 @@ public class Match {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "player1_id", nullable = false)
-    private Player player1;
+    private Player firstPlayer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "player2_id", nullable = false)
-    private Player player2;
+    private Player secondPlayer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "winner_id", nullable = false)
     private Player winner;
 
     public Match(Player player1, Player player2, Player winner) {
-        this.player1 = player1;
-        this.player2 = player2;
+        this.firstPlayer = player1;
+        this.secondPlayer = player2;
         this.winner = winner;
     }
 }

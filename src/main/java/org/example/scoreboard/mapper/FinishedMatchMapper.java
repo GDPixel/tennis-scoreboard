@@ -9,8 +9,8 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface FinishedMatchMapper {
-    @Mapping(target = "firstPlayerName", source = "player1.name")
-    @Mapping(target = "secondPlayerName", source = "player2.name")
+    @Mapping(target = "firstPlayerName", source = "firstPlayer.name")
+    @Mapping(target = "secondPlayerName", source = "secondPlayer.name")
     @Mapping(target = "winnerName", source = "winner.name")
     FinishedMatchDto toDto(Match match);
 

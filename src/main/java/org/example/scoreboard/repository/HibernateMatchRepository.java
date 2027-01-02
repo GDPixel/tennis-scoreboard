@@ -13,19 +13,19 @@ import java.util.Optional;
 public class HibernateMatchRepository implements MatchRepository {
     private static final String FIND_ALL_HQL = """
             from Match m
-            join fetch m.player1
-            join fetch m.player2
+            join fetch m.firstPlayer
+            join fetch m.secondPlayer
             join fetch m.winner
             order by m.id desc
             """;
 
     private static final String FIND_ALL_FILTER_HQL = """
             from Match m
-            join fetch m.player1
-            join fetch m.player2
+            join fetch m.firstPlayer
+            join fetch m.secondPlayer
             join fetch m.winner
-            where m.player1.name = :playerName
-                or m.player2.name = :playerName
+            where m.firstPlayer.name = :playerName
+                or m.secondPlayer.name = :playerName
             order by m.id desc
             """;
 
@@ -35,8 +35,8 @@ public class HibernateMatchRepository implements MatchRepository {
             """;
 
     private static final String COUNT_ALL_FILTER_HQL = COUNT_ALL_HQL + """
-            where m.player1.name = :playerName
-                  or m.player2.name = :playerName
+            where m.firstPlayer.name = :playerName
+                  or m.secondPlayer.name = :playerName
             """;
 
     private final SessionFactory sessionFactory;
@@ -48,17 +48,19 @@ public class HibernateMatchRepository implements MatchRepository {
 
     @Override
     public List<Match> findAll(String playerName, int page, int pageSize) {
+        int offset = Math.multiplyExact(page - 1, pageSize);
+
         if (hasFilter(playerName)) {
             return sessionFactory.getCurrentSession()
                     .createQuery(FIND_ALL_FILTER_HQL, Match.class)
                     .setParameter("playerName", playerName.strip())
-                    .setFirstResult((page - 1) * pageSize)
+                    .setFirstResult(offset)
                     .setMaxResults(pageSize)
                     .getResultList();
         } else {
             return sessionFactory.getCurrentSession()
                     .createQuery(FIND_ALL_HQL, Match.class)
-                    .setFirstResult((page - 1) * pageSize)
+                    .setFirstResult(offset)
                     .setMaxResults(pageSize)
                     .getResultList();
         }
